@@ -1,0 +1,15 @@
+.pio/
+.vscode/
+node_modules/
+generated/
+dist/
+_site/
+policy/assets/external/
+test/e2e/e2e.config.json
+sdkconfig.esp32c3
+sdkconfig.esp32c6
+sdkconfig.esp32s3
+sdkconfig.old
+*.log
+__pycache__/
+*.pyc

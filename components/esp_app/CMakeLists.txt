@@ -1,0 +1,30 @@
+idf_component_register(
+    SRCS
+        "src/ring_log.c"
+        "src/status_led.c"
+        "src/gpio_switch.c"
+        "src/display_oled.c"
+        "src/config_nvs.c"
+        "src/policy_store.c"
+        "src/net_hooks.c"
+        "src/wifi_ap_sta.c"
+        "src/dns_proxy.c"
+        "src/mdns_service.c"
+        "src/http_portal.c"
+    INCLUDE_DIRS "include" "../../generated"
+    REQUIRES
+        core
+        policy
+        driver
+        esp_driver_i2c
+        esp_driver_gpio
+        esp_wifi
+        esp_netif
+        esp_event
+        esp_http_server
+        esp_timer
+        nvs_flash
+        lwip
+        mbedtls
+        json
+)

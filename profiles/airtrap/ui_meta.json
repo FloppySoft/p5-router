@@ -1,0 +1,13 @@
+{
+  "name": "airtrap",
+  "title": "airtrap router",
+  "targetLabel": "Target",
+  "defaultTargetAlias": "target.local",
+  "adminHostname": "airtrap.local",
+  "policyMagic": 1347572801,
+  "quicklinkHint": "Selected target MAC is saved in NVS so links follow its IP across reboots/flashing. Common ports: 80/443 web UI, 22 SSH.",
+  "defaultQuicklinks": [],
+  "blocklistModeLabel": "Blocklist (Curated / Custom)",
+  "trainingHelp": "Training Mode blocks all non-rule DNS traffic from the pinned target even in Blocklist mode so you can allow/block entries below.",
+  "exceptionHelp": "Longer domains here override shorter parent block rules (e.g. allow a specific CDN host while its parent domain is blocked). Exact ties stay blocked."
+}

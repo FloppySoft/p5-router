@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>__PROFILE_TITLE__</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>__PROFILE_TITLE__</h1>
+    <div class="hdr-right">
+      <button id="net-toggle" class="hdr-btn hidden">Turn ON</button>
+      <span id="state-badge" class="badge">LOADING</span>
+    </div>
+  </header>
+  <p id="ctrl-msg" class="msg hdr-msg"></p>
+
+  <section id="login-card" class="card ord-login">
+    <h2>Admin Sign-In</h2>
+    <form id="login-form" novalidate>
+      <input id="login-pw" type="password" placeholder="Admin password" autocomplete="current-password" required>
+      <button id="login-btn" type="submit">Unlock Controls</button>
+    </form>
+    <p id="login-msg" class="msg"></p>
+  </section>
+
+  <div id="admin-panel" class="hidden">
+    <div id="pw-warn-banner" class="warn-banner hidden ord-warn">
+      Admin password is disabled. Set a password under <strong>Options → Admin Security</strong> before using on shared networks.
+    </div>
+
+    <section class="card ord-traffic">
+      <details id="log-details">
+        <summary><strong>Traffic</strong></summary>
+        <div class="row mt-10">
+          <button type="button" id="log-refresh-btn" class="ghost">Refresh</button>
+          <button type="button" id="log-clear-btn" class="ghost">Clear</button>
+        </div>
+        <p id="drop-summary" class="muted hint"></p>
+        <p id="log-action-msg" class="msg"></p>
+        <div id="dns-log-list" class="loglist"><p class="muted hint">(expand and tap Refresh)</p></div>
+      </details>
+    </section>
+
+    <section class="card ord-fw">
+      <div class="row">
+        <h2>Firewall</h2>
+        <span id="policy-meta-badge" class="muted"></span>
+      </div>
+      <div class="row">
+        <span>Firewall Mode</span>
+        <select id="fw-mode">
+          <option value="blocklist">__BLOCKLIST_MODE_LABEL__</option>
+          <option value="allowlist">Allowlist (Default-Deny)</option>
+        </select>
+      </div>
+      <div class="row">
+        <span>__TARGET_LABEL__ Training Mode</span>
+        <button id="train-toggle" class="ghost">OFF</button>
+      </div>
+      <p class="muted hint">__TRAINING_HELP__</p>
+      <label class="chk mt-8"><input id="opt-rdns-filter" type="checkbox"> Reverse-DNS raw-IP check (PTR)</label>
+      <p class="muted hint">Checks direct raw-IP connections (no DNS) asynchronously via PTR against Blocklist. Off by default; may miss shared CDN IPs or add brief delay on first direct-IP dial.</p>
+
+      <div class="divider"></div>
+
+      <div id="blocklist-card">
+        <div class="row">
+          <h3>Blocklist</h3>
+          <span id="policy-meta" class="muted">0 B / 512K</span>
+        </div>
+        <p class="k">Active lists:</p>
+        <div id="blk-checks" class="checks"></div>
+        <label class="k" for="blk-select">Inspect / Edit:</label>
+        <select id="blk-select" class="full-sel"></select>
+        <p id="blk-hint" class="muted hint"></p>
+        <textarea id="blk-editor" rows="6" spellcheck="false" readonly></textarea>
+        <div class="divider"></div>
+        <h3>Exceptions (Whitelist)</h3>
+        <p class="muted hint">__EXCEPTION_HELP__</p>
+        <div id="exc-checks" class="checks"></div>
+        <label class="k" for="exc-select">Inspect / Edit:</label>
+        <select id="exc-select" class="full-sel"></select>
+        <p id="exc-hint" class="muted hint"></p>
+        <textarea id="exc-editor" rows="5" spellcheck="false" readonly></textarea>
+        <button id="save-policy">Apply Filter Lists</button>
+        <div class="row io-row">
+          <button type="button" id="exp-json-btn" class="ghost">Export JSON</button>
+          <button type="button" id="exp-txt-btn" class="ghost">Export TXT</button>
+          <button type="button" id="exp-copy-btn" class="ghost">Copy</button>
+          <button type="button" id="imp-policy-btn" class="ghost">Import</button>
+          <input id="imp-policy-file" type="file" accept=".json,.txt" class="hidden">
+        </div>
+        <p id="policy-msg" class="msg"></p>
+      </div>
+
+      <div id="allowlist-card" class="hidden">
+        <div class="row">
+          <h3>Whitelist (Default-Deny)</h3>
+          <span id="policy-meta-alw" class="muted">0 B / 512K</span>
+        </div>
+        <p class="muted hint">Only domains, IPs, and CIDRs enabled below are permitted online. Everything else is blocked.</p>
+        <div id="alw-checks" class="checks"></div>
+        <label class="k" for="alw-select">Inspect / Edit:</label>
+        <select id="alw-select" class="full-sel"></select>
+        <p id="alw-hint" class="muted hint"></p>
+        <textarea id="alw-editor" rows="6" spellcheck="false" readonly></textarea>
+        <button id="save-policy-alw">Apply Filter Lists</button>
+        <div class="row io-row">
+          <button type="button" id="exp-json-btn-alw" class="ghost">Export JSON</button>
+          <button type="button" id="exp-txt-btn-alw" class="ghost">Export TXT</button>
+          <button type="button" id="imp-policy-btn-alw" class="ghost">Import</button>
+        </div>
+        <p id="policy-msg-alw" class="msg"></p>
+      </div>
+    </section>
+
+    <div class="subgrid ord-bottom">
+      <details class="card subcard">
+        <summary><strong>__TARGET_LABEL__ Config</strong></summary>
+        <div class="det-body">
+          <div class="row">
+            <label class="k m-0" for="target-ip-sel">__TARGET_LABEL__ IP:</label>
+            <span id="links-meta" class="muted">0/16</span>
+          </div>
+          <div class="row">
+            <select id="target-ip-sel" class="grow">
+              <option value="">-- No target connected --</option>
+              <option value="__custom__">Custom IP...</option>
+            </select>
+            <button type="button" id="refresh-clients-btn" class="ghost">Refresh</button>
+          </div>
+          <input id="target-ip-custom" class="hidden" placeholder="e.g. 192.168.77.2" maxlength="15">
+          <label class="k" for="target-alias-in">Dynamic DNS Alias (resolves to pinned target's live IP):</label>
+          <input id="target-alias-in" type="text" placeholder="__DEFAULT_TARGET_ALIAS__" maxlength="64">
+          <p class="muted hint">__QUICKLINK_HINT__</p>
+          <div id="links-rows" class="link-rows"></div>
+          <div class="row">
+            <button type="button" id="add-link-btn" class="ghost">+ Add Link</button>
+            <button id="save-links">Save Links</button>
+          </div>
+          <p id="links-msg" class="msg"></p>
+          <div class="divider"></div>
+          <p class="k">Connected / Pinned Client Profiles (pin your phone to isolate captive-portal behavior):</p>
+          <div id="clients-list" class="clients-list"><p class="muted hint">No clients detected yet.</p></div>
+          <p id="clients-msg" class="msg"></p>
+        </div>
+      </details>
+
+      <details class="card subcard">
+        <summary><strong>Options</strong></summary>
+        <div class="det-body">
+          <div class="row">
+            <span>Captive Portal</span>
+            <select id="portal-mode">
+              <option value="auto-popup">Auto-Popup (302 sheet)</option>
+              <option value="exp-204">Stay Connected (fake 204)</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <label class="chk mb-8"><input id="opt-persist-net" type="checkbox"> Persist internet state on reboot</label>
+          <label class="chk mb-10"><input id="opt-req-hw-sw" type="checkbox" checked> Require hardware button to enable internet</label>
+          <div id="switch-gpio-row" class="hidden mb-10">
+            <div class="row">
+              <label class="k m-0" for="opt-switch-gpio">Button GPIO:</label>
+              <input id="opt-switch-gpio" type="number" min="0" max="48" class="lk-port m-0">
+              <button type="button" id="opt-switch-gpio-save" class="ghost">Save</button>
+            </div>
+            <p class="muted hint">Active-LOW momentary toggle. Reserved USB/flash pins are rejected automatically.</p>
+          </div>
+          <div class="row">
+            <button id="logout-btn" class="ghost">Lock</button>
+          </div>
+
+          <div class="divider"></div>
+          <h3>Display (OLED)</h3>
+          <p id="oled-missing-note" class="muted hint hidden">No OLED display detected (headless mode).</p>
+          <div class="mt-8">
+            <label class="chk mb-8"><input id="opt-oled-saver" type="checkbox" checked> Screensaver (rotating AT logo)</label>
+            <label class="chk mb-8"><input id="opt-oled-traffic" type="checkbox"> Traffic only (hide stats lines)</label>
+            <label class="chk mb-4"><input id="opt-oled-allowed" type="checkbox"> Show allowed traffic (A: prefix)</label>
+          </div>
+
+          <div class="divider"></div>
+          <h3>Upstream Wi-Fi</h3>
+          <form id="upstream-form" novalidate class="mt-8">
+            <div class="row">
+              <select id="up-ssid-sel" class="grow">
+                <option value="">-- Tap Scan to list Wi-Fi APs --</option>
+                <option value="__custom__">Custom / hidden SSID...</option>
+              </select>
+              <button type="button" id="scan-btn" class="ghost">Scan</button>
+            </div>
+            <input id="up-ssid-custom" class="hidden" placeholder="Hidden / custom SSID (max 32 chars)" maxlength="32">
+            <input id="up-psk" type="password" placeholder="Password (blank = keep, or 8–63 chars)" maxlength="63">
+            <label class="chk"><input id="up-clear-psk" type="checkbox"> Open network (clear saved password)</label>
+            <button id="up-save" type="submit">Save AP</button>
+          </form>
+          <p id="upstream-msg" class="msg"></p>
+
+          <div class="divider"></div>
+          <h3>Admin Security</h3>
+          <div class="mt-8">
+            <label class="chk"><input id="pw-req-toggle" type="checkbox"> Require password for admin panel</label>
+            <p class="muted hint">When disabled, anyone on the AP opens controls directly (CSRF protection stays active). Passwords are stored salted with PBKDF2-HMAC-SHA256.</p>
+            <form id="pw-form" novalidate>
+              <input id="pw-cur" type="password" placeholder="Current password (default: admin)" autocomplete="current-password" required>
+              <input id="pw-new" type="password" placeholder="New password (4–64 chars)" minlength="4" maxlength="64" autocomplete="new-password" required>
+              <input id="pw-confirm" type="password" placeholder="Confirm new password" minlength="4" maxlength="64" autocomplete="new-password" required>
+              <button id="pw-save" type="submit">Change Password</button>
+            </form>
+            <p id="pw-msg" class="msg"></p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <section class="card ord-links">
+    <div class="row">
+      <h2>__TARGET_LABEL__ Quicklinks</h2>
+      <span id="probe-status" class="muted"></span>
+    </div>
+    <div id="links-list" class="links"></div>
+    <p id="links-empty" class="muted hidden">No links configured yet.</p>
+  </section>
+
+  <section class="card ord-status">
+    <details>
+      <summary><strong>Router Status</strong></summary>
+      <div class="det-body">
+        <div class="grid">
+          <div><span class="k">Switch</span><strong id="st-switch">-</strong></div>
+          <div><span class="k">Mode</span><strong id="st-mode">-</strong></div>
+          <div><span class="k">Clients</span><strong id="st-clients">-</strong></div>
+          <div><span class="k">Channel</span><strong id="st-channel">-</strong></div>
+          <div><span class="k">Drops</span><strong id="st-drops">-</strong></div>
+          <div><span class="k">Heap (free/min)</span><strong id="st-heap">-</strong></div>
+          <div><span class="k">OLED</span><strong id="st-oled">-</strong></div>
+        </div>
+        <p id="st-note" class="muted"></p>
+      </div>
+    </details>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

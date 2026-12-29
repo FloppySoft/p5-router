@@ -1,0 +1,198 @@
+name: Release & Web Flasher
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release-pages
+  cancel-in-progress: false
+
+jobs:
+  verify-host:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install PlatformIO CLI
+        run: pip install --upgrade platformio
+
+      - name: Cache external community blocklists
+        uses: actions/cache@v5
+        with:
+          path: policy/assets/external
+          key: ext-lists-${{ hashFiles('scripts/fetch-blocklists.mjs', 'policy/assets/SOURCES.md') }}
+          restore-keys: |
+            ext-lists-
+
+      - name: Fetch external community blocklists
+        run: npm run fetch:lists
+
+      - name: Build policy & UI assets, run host tests & mock E2E
+        run: |
+          npm run build:policy
+          npm run build:ui
+          npm run test:unit:js
+          npm run test:unit
+          npm run test:e2e:mock
+          npm run lint:js
+
+      - name: Upload generated assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: generated-assets
+          path: generated/
+
+  build-targets:
+    needs: verify-host
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32c3, esp32c6, esp32s3]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Download generated assets
+        uses: actions/download-artifact@v8
+        with:
+          name: generated-assets
+          path: generated
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ matrix.target }}-${{ hashFiles('platformio.ini', 'sdkconfig.defaults', 'sdkconfig.*.defaults', 'partitions.csv') }}
+          restore-keys: |
+            pio-${{ runner.os }}-${{ matrix.target }}-
+            pio-${{ runner.os }}-
+
+      - name: Install PlatformIO CLI
+        run: pip install --upgrade platformio
+
+      - name: Build firmware & check size (${{ matrix.target }})
+        run: |
+          node scripts/pio.mjs run -e ${{ matrix.target }}
+          node scripts/check-size.mjs ${{ matrix.target }}
+
+      - name: Lint C (esp32c3)
+        if: matrix.target == 'esp32c3'
+        run: npm run lint:c
+
+      - name: Upload target binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: fw-${{ matrix.target }}
+          path: |
+            .pio/build/${{ matrix.target }}/bootloader.bin
+            .pio/build/${{ matrix.target }}/partitions.bin
+            .pio/build/${{ matrix.target }}/firmware.bin
+
+  release-and-stage:
+    needs: [verify-host, build-targets]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Download generated assets
+        uses: actions/download-artifact@v8
+        with:
+          name: generated-assets
+          path: generated
+
+      - name: Download target binaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: fw-*
+          path: .pio/build
+          merge-multiple: false
+
+      - name: Arrange downloaded target folders
+        run: |
+          for d in .pio/build/fw-*; do
+            t="${d#.pio/build/fw-}"
+            mv "$d" ".pio/build/$t"
+          done
+
+      - name: Cache PlatformIO packages (esptool)
+        uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-esp32c3-${{ hashFiles('platformio.ini', 'sdkconfig.defaults', 'sdkconfig.*.defaults', 'partitions.csv') }}
+          restore-keys: |
+            pio-${{ runner.os }}-
+
+      - name: Install PlatformIO CLI
+        run: pip install --upgrade platformio
+
+      - name: Prepare multi-chip release artifacts & web flasher bundle
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node scripts/prepare-release.mjs
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: dist/*
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy-pages:
+    needs: release-and-stage
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,6 @@
+{
+  "_comment": "Neutral starter allowlist (default-deny) and exception list for airtrap router. Add only domains/IPs/CIDRs explicitly permitted.",
+  "domains": [],
+  "ips": [],
+  "cidrs": []
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="500" viewBox="0 0 390 500">
+  <defs>
+    <g id="pad">
+      <circle r="14" fill="#c89b56"/>
+      <circle r="9" fill="#fff"/>
+    </g>
+    <g id="pins">
+      <rect x="-14" y="69" width="28" height="28" rx="2" fill="#c89b56"/>
+      <circle cy="83" r="9" fill="#fff"/>
+      <use href="#pad" y="128"/>
+      <use href="#pad" y="173"/>
+      <use href="#pad" y="218"/>
+      <use href="#pad" y="263"/>
+      <use href="#pad" y="308"/>
+      <use href="#pad" y="353"/>
+      <use href="#pad" y="398"/>
+    </g>
+    <g id="button">
+      <rect width="76" height="49" rx="5" fill="#aaaab4"/>
+      <rect x="4" y="5" width="68" height="40" rx="4" fill="#cfced6"/>
+      <circle cx="38" cy="25" r="17" fill="#414049"/>
+    </g>
+  </defs>
+
+  <rect x="16" y="42" width="358" height="444" rx="25"
+        fill="#5a2877" stroke="#351947" stroke-width="4"/>
+  <use href="#pins" x="42"/>
+  <use href="#pins" x="348"/>
+
+  <rect x="115" y="9" width="160" height="137" rx="14" fill="#565962"/>
+  <rect x="122" y="9" width="146" height="125" rx="10" fill="#bec3ca"/>
+  <rect x="134" y="11" width="122" height="109" rx="6" fill="#a4aab4"/>
+  <rect x="134" y="120" width="122" height="19" rx="3" fill="#333640"/>
+  <path d="M148 140v14m10-14v14m10-14v14m10-14v14m10-14v14m10-14v14m10-14v14m10-14v14m10-14v14m10-14v14"
+        stroke="#c4bcb4" stroke-width="5"/>
+  <rect x="85" y="63" width="14" height="44" rx="2" fill="#ddd8bf"/>
+  <rect x="291" y="63" width="14" height="44" rx="2" fill="#ddd8bf"/>
+
+  <rect x="144" y="162" width="100" height="39" rx="6" fill="#b07932"/>
+  <rect x="154" y="161" width="80" height="40" rx="4" fill="#302638"/>
+  <rect x="88" y="190" width="214" height="199" rx="9" fill="#aeb1b9"/>
+  <rect x="96" y="198" width="198" height="182" rx="6" fill="#525260"/>
+  <rect x="102" y="253" width="186" height="121" rx="4" fill="#22203c"/>
+  <rect x="114" y="266" width="162" height="94" rx="3" fill="#39345f"/>
+  <path d="M102 397v22m21-22v22m21-22v22m21-22v22m21-22v22m21-22v22m21-22v22m21-22v22m21-22v22m21-22v22"
+        stroke="#b8b2bc" stroke-width="12"/>
+
+  <use href="#button" x="49" y="430"/>
+  <use href="#button" x="265" y="430"/>
+  <rect x="165" y="440" width="60" height="34" rx="4" fill="#c2b9c5"/>
+  <rect x="172" y="445" width="46" height="24" rx="3" fill="#9d5362"/>
+</svg>

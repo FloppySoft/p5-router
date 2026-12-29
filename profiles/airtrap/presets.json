@@ -1,0 +1,150 @@
+{
+  "block": [
+    {
+      "id": "ps_all",
+      "label": "Sony PlayStation (All / Strict)",
+      "entries": [
+        "playstation.net", "playstation.com", "sonyentertainmentnetwork.com",
+        "sony.com", "scea.com", "scee.com", "scej.jp", "psn.net", "sie.com"
+      ]
+    },
+    {
+      "id": "ps_fw",
+      "label": "PlayStation Firmware Updates",
+      "entries": [
+        "update.playstation.net", "update.net.playstation.net"
+      ]
+    },
+    {
+      "id": "ps_game_updates",
+      "label": "PlayStation Game Updates & DLC",
+      "entries": [
+        "sgst.prod.dl.playstation.net", "gst.prod.dl.playstation.net",
+        "gs2.ww.prod.dl.playstation.net", "a0.ww.np.dl.playstation.net",
+        "a1.ww.np.dl.playstation.net", "a2.ww.np.dl.playstation.net",
+        "gs-sec.ww.np.dl.playstation.net"
+      ]
+    },
+    {
+      "id": "ps_telemetry",
+      "label": "PlayStation Telemetry",
+      "entries": [
+        "telemetry-console.api.playstation.com", "telemetry-cii.api.playstation.com",
+        "mercury.dl.playstation.net", "nsx.np.dl.playstation.net",
+        "nsx-e.np.dl.playstation.net"
+      ]
+    },
+    {
+      "id": "sony_tv",
+      "label": "Sony Bravia / Sony TVs",
+      "entries": [
+        "ssm1.internet.sony.tv", "ssm2.internet.sony.tv",
+        "ssm3.internet.sony.tv", "ssm4.internet.sony.tv",
+        "bravia.dl.playstation.net", "api-mf1.meta.ndmdhs.com",
+        "b02.black.ndmdhs.com", "call.me.sel.sony.com",
+        "flingo.tv", "tvx.adgrx.com", "samba.tv", "sambavideo.tv"
+      ],
+      "externalFile": "okazakee-tv-blocklist.txt"
+    },
+    {
+      "id": "google_tv_ads",
+      "label": "Google TV / Android TV Ads",
+      "entries": [
+        "androidtvwatsonfe-pa.googleapis.com", "androidtvchannels-pa.googleapis.com",
+        "tv.google", "ads.youtube.com", "adservice.google.com",
+        "googleads.g.doubleclick.net", "pagead2.googlesyndication.com",
+        "pubads.g.doubleclick.net", "app-measurement.com",
+        "firebaseinstallations.googleapis.com", "crashlyticsreports-pa.googleapis.com"
+      ]
+    },
+    {
+      "id": "lg_tv",
+      "label": "LG Smart TVs (webOS)",
+      "entries": [
+        "lgsmartad.com", "ad.lgappstv.com", "ibs.lgappstv.com",
+        "rdx2.lgtvsdp.com", "homeprv.lgtvcommon.com", "nudge.lgtvcommon.com",
+        "lgtvonline.lge.com", "aic.recommend.lgtvcommon.com",
+        "eic.recommend.lgtvcommon.com", "alphonso.tv", "lgsmartplatform.com"
+      ],
+      "externalFile": "hagezi-native-lgwebos.txt"
+    },
+    {
+      "id": "samsung_tv",
+      "label": "Samsung Smart TVs (Tizen)",
+      "entries": [
+        "samsungacr.com", "samsungads.com", "samsungcloudsolution.com",
+        "samsungcloudsolution.net", "samsungqbe.com", "samsungrs.com",
+        "samsungtvplus.com", "log-ingestion.samsungacr.com",
+        "config.samsungads.com", "gpm.samsungqbe.com"
+      ],
+      "externalFile": "hagezi-native-samsung.txt"
+    },
+    {
+      "id": "roku_firetv",
+      "label": "Roku & Fire TV Ads/Telemetry",
+      "entries": [
+        "ads.roku.com", "logs.roku.com", "cooper.logs.roku.com",
+        "scribe.logs.roku.com", "austin.logs.roku.com", "p.ads.roku.com",
+        "device-metrics-us.amazon.com", "device-metrics-us-2.amazon.com",
+        "advertising.amazon.com", "mads.amazon-adsystem.com"
+      ],
+      "externalFile": "hagezi-native-roku.txt"
+    },
+    {
+      "id": "nintendo_xbox",
+      "label": "Nintendo & Xbox Telemetry/Updates",
+      "entries": [
+        "sun.hac.lp1.d4c.nintendo.net", "ctest.cdn.nintendo.net",
+        "conntest.nintendowifi.net", "receive-lp1.dg.srv.nintendo.net",
+        "receive-lp1.er.srv.nintendo.net", "v10.events.data.microsoft.com",
+        "telemetry.microsoft.com", "settings-win.data.microsoft.com",
+        "xboxexperiences.xboxlive.com"
+      ]
+    },
+    {
+      "id": "general_ads",
+      "label": "General Ads & Tracking",
+      "entries": [
+        "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+        "scorecardresearch.com", "quantserve.com", "taboola.com",
+        "outbrain.com", "criteo.com", "appsflyer.com", "adjust.com",
+        "branch.io", "mixpanel.com", "segment.io", "sentry.io"
+      ]
+    },
+    {
+      "id": "peter_lowe",
+      "label": "Peter Lowe AdServers (fetch:lists)",
+      "entries": [
+        "doubleclick.net", "adnxs.com", "rubiconproject.com", "pubmatic.com"
+      ],
+      "externalFile": "peter-lowe-adservers.txt"
+    },
+    {
+      "id": "adaway",
+      "label": "AdAway Mobile Ads (fetch:lists)",
+      "entries": [
+        "doubleclick.net", "admob.com", "mopub.com", "applovin.com"
+      ],
+      "externalFile": "adaway-hosts.txt"
+    }
+  ],
+  "allow": [
+    {
+      "id": "ps_game_updates",
+      "label": "PlayStation Game Updates & DLC",
+      "entries": [
+        "sgst.prod.dl.playstation.net", "gst.prod.dl.playstation.net",
+        "gs2.ww.prod.dl.playstation.net", "a0.ww.np.dl.playstation.net",
+        "a1.ww.np.dl.playstation.net", "a2.ww.np.dl.playstation.net",
+        "gs-sec.ww.np.dl.playstation.net"
+      ]
+    },
+    {
+      "id": "ntp_basic",
+      "label": "Standard NTP Time Sync",
+      "entries": [
+        "pool.ntp.org", "time.google.com", "time.cloudflare.com"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "_comment": "Neutral starter blocklist for airtrap router. Intentionally empty so fresh boots block nothing unexpectedly; enable curated or community presets from the Web UI.",
+  "domains": [],
+  "ips": [],
+  "cidrs": []
+}
