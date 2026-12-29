@@ -1,0 +1,76 @@
+{
+  "block": [
+    {
+      "id": "ps_all",
+      "label": "Sony PlayStation (All / Strict)",
+      "entries": [
+        "playstation.net",
+        "playstation.com",
+        "sonyentertainmentnetwork.com",
+        "sony.com",
+        "scea.com",
+        "scee.com",
+        "scej.jp",
+        "psn.net",
+        "sie.com"
+      ],
+      "externalFile": "magicstuffcl-ps4-ps5-adguard.txt"
+    },
+    {
+      "id": "ps_fw",
+      "label": "PlayStation Firmware Updates",
+      "entries": [
+        "update.playstation.net",
+        "update.net.playstation.net"
+      ]
+    },
+    {
+      "id": "ps_game_updates",
+      "label": "PlayStation Game Updates & DLC",
+      "entries": [
+        "sgst.prod.dl.playstation.net",
+        "gst.prod.dl.playstation.net",
+        "gs2.ww.prod.dl.playstation.net",
+        "a0.ww.np.dl.playstation.net",
+        "a1.ww.np.dl.playstation.net",
+        "a2.ww.np.dl.playstation.net",
+        "gs-sec.ww.np.dl.playstation.net"
+      ]
+    },
+    {
+      "id": "ps_telemetry",
+      "label": "PlayStation Telemetry",
+      "entries": [
+        "telemetry-console.api.playstation.com",
+        "telemetry-cii.api.playstation.com",
+        "mercury.dl.playstation.net",
+        "nsx.np.dl.playstation.net",
+        "nsx-e.np.dl.playstation.net"
+      ]
+    }
+  ],
+  "allow": [
+    {
+      "id": "ps_game_updates",
+      "label": "PlayStation Game Updates & DLC",
+      "entries": [
+        "sgst.prod.dl.playstation.net",
+        "gst.prod.dl.playstation.net",
+        "gs2.ww.prod.dl.playstation.net",
+        "a0.ww.np.dl.playstation.net",
+        "a1.ww.np.dl.playstation.net",
+        "a2.ww.np.dl.playstation.net",
+        "gs-sec.ww.np.dl.playstation.net"
+      ]
+    },
+    {
+      "id": "ntp_basic",
+      "label": "Standard NTP Time Sync",
+      "entries": [
+        "pool.ntp.org",
+        "time.google.com",
+        "time.cloudflare.com"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Complete command reference for building, testing, flashing, customizing, and releasing airtrap.
 
-For architecture diagrams see [architecture.md](../../architecture.md). For user-facing usage see [USER_MANUAL.md](USER_MANUAL.md). For licensing and security details see [features.md](../../features.md).
+For architecture diagrams see [architecture.md](../../architecture.md). For licensing and security details see [features.md](../../features.md).
 
 ---
 
@@ -33,10 +33,10 @@ Every script defined in [package.json](../../package.json):
 
 | Command | Description |
 |---|---|
-| `npm run build` | Runs `build:ui`, builds the default `esp32c3` environment via `scripts/pio.mjs`, and runs `scripts/check-size.mjs` against the `1,179,648 B` (`0x120000`) factory partition limit. |
+| `npm run build` | Runs `build:ui`, builds the default `esp32c3` environment via `scripts/pio.mjs`, and runs `scripts/check-size.mjs` against the `983,040 B` (`0x0F0000`) factory partition limit. |
 | `npm run build:raw` | Same as `build` but skips `build:ui` (faster when only C/C++ code changed). |
 | `npm run flash` | Runs `npm run build` and uploads firmware to `esp32c3` (`pio run -e esp32c3 -t upload`). |
-| `npm run flash:policy` | Compiles `generated/policy.bin` and flashes it directly to the `policy` partition at `0x130000` via `esptool.py` (leaves app firmware & NVS untouched). |
+| `npm run flash:policy` | Compiles `generated/policy.bin` and flashes it directly to the `policy` partition at `0x100000` via `esptool.py` (leaves app firmware & NVS untouched). |
 | `npm run monitor` | Opens the serial monitor (`pio device monitor` at `115200` baud). |
 | `npm run board:info` | Queries flash ID/size on an attached `esp32c3` using `esptool.py flash_id`. |
 
@@ -85,7 +85,7 @@ node scripts/pio.mjs run -e esp32c6 -t upload
 
 # Flash Policy v2 partition to a specific target
 npm run build:policy
-node scripts/pio.mjs pkg exec -p tool-esptoolpy -- esptool.py --chip esp32c6 write_flash 0x130000 generated/policy.bin
+node scripts/pio.mjs pkg exec -p tool-esptoolpy -- esptool.py --chip esp32c6 write_flash 0x100000 generated/policy.bin
 ```
 
 > **Note (`esp32s3`):** PlatformIO's `esp32-s3-devkitc-1` metadata defaults to `8MB` flash while `sdkconfig.defaults` builds a `4MB` image, printing a harmless mismatch warning. The `4MB` image works on 4 MB, 8 MB, and 16 MB boards.
@@ -110,9 +110,9 @@ node scripts/pio.mjs pkg exec -p tool-esptoolpy -- esptool.py --chip esp32c6 wri
 | Name | Offset | Size | Purpose |
 |---|---|---|---|
 | `nvs` | `0x9000` | `0x5000` (20 KiB) | Config, password hash (`pw_v2`), training flag |
-| `factory` | `0x10000` | `0x120000` (1.125 MiB) | App firmware (`check-size.mjs` enforces limit) |
-| `policy` | `0x130000` | `0x100000` (1 MiB) | Dual A/B `512 KiB` Policy v2 flash slots |
-| `ext_data` | `0x230000` | `0x1D0000` (1.81 MiB) | Reserved for fork payloads/assets |
+| `factory` | `0x10000` | `0x0F0000` (960 KiB) | App firmware (`check-size.mjs` enforces limit) |
+| `policy` | `0x100000` | `0x020000` (128 KiB) | Dual A/B `64 KiB` Policy v2 flash slots |
+| `ext_data` | `0x120000` | `0x2E0000` (2.875 MiB) | Reserved for PS5 payload/exploit assets |
 
 ---
 

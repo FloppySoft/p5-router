@@ -1,0 +1,16 @@
+{
+  "_comment": "Curated starter blocklist targeting PlayStation Network, Sony telemetry, firmware updates, and game updates. Suffix matching covers all subdomains (e.g. playstation.net covers dl/update/manuals.playstation.net).",
+  "domains": [
+    "playstation.net",
+    "playstation.com",
+    "sonyentertainmentnetwork.com",
+    "sony.com",
+    "scea.com",
+    "scee.com",
+    "scej.jp",
+    "psn.net",
+    "sie.com"
+  ],
+  "ips": [],
+  "cidrs": []
+}

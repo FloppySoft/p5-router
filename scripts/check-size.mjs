@@ -1,9 +1,23 @@
 #!/usr/bin/env node
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const FACTORY_LIMIT_BYTES = 0x120000; // 1,179,648 bytes (~1.125 MiB)
 const WARN_RATIO = 0.90;
+
+function readFactoryLimitBytes(csvPath) {
+  for (const raw of readFileSync(csvPath, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const cols = line.split(',').map((c) => c.trim());
+    if (cols.length >= 5 && cols[0] === 'factory') {
+      const size = Number(cols[4]);
+      if (Number.isFinite(size) && size > 0) return size;
+    }
+  }
+  throw new Error(`Could not find valid \`factory\` partition size in ${csvPath}`);
+}
+
+const FACTORY_LIMIT_BYTES = readFactoryLimitBytes(resolve(process.cwd(), 'partitions.csv'));
 
 const envName = process.argv[2] || process.env.PIO_ENV || 'esp32c3';
 const firmwarePath = resolve(process.cwd(), '.pio', 'build', envName, 'firmware.bin');

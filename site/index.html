@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>airtrap router — Web Flasher</title>
+  <title>P5R (p5-router) — Web Flasher</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
@@ -105,7 +105,7 @@
 <body>
   <main>
     <section class="card">
-      <h1>airtrap router</h1>
+      <h1>P5R — p5-router</h1>
       <p>Pocket, fail-closed Nano Airgap Router for <strong>ESP32-C3</strong> (0.42&quot; OLED auto-detected / optional), <strong>ESP32-C6</strong> (headless), and <strong>ESP32-S3</strong> (headless). Plug in any supported board and the installer auto-detects your chip — no Python, PlatformIO, or CLI tools required.</p>
       <div class="install-wrap">
         <esp-web-install-button manifest="./manifest.json">
@@ -115,7 +115,7 @@
         </esp-web-install-button>
       </div>
       <div class="notice">
-        Updating an existing router? Leave <strong>Erase device</strong> unchecked to preserve your saved Wi-Fi settings and admin password. For a fresh board, check <strong>Erase device</strong>. (The checkbox appears in the install dialog after you click <strong>Connect &amp; Install</strong>, not on this page.)
+        Updating an existing router? Leave <strong>Erase device</strong> unchecked to preserve your saved Wi-Fi settings and admin password. For a fresh board or when migrating from airtrap / older partition layouts, check <strong>Erase device</strong>. (The checkbox appears in the install dialog after you click <strong>Connect &amp; Install</strong>, not on this page.)
       </div>
     </section>
 
@@ -132,10 +132,10 @@
     <section class="card">
       <h2>First Boot Defaults</h2>
       <dl class="kv">
-        <dt>Wi-Fi SSID</dt><dd><code>airtrap</code></dd>
-        <dt>Wi-Fi Password</dt><dd><code>airtrap!</code></dd>
-        <dt>Admin Panel</dt><dd><code>http://airtrap.local/</code> or <code>http://192.168.77.1/</code></dd>
-        <dt>Target Alias</dt><dd><code>target.local</code> (after pinning a target device)</dd>
+        <dt>Wi-Fi SSID</dt><dd><code>P5R</code></dd>
+        <dt>Wi-Fi Password</dt><dd><code>p5router</code></dd>
+        <dt>Admin Panel</dt><dd><code>http://p5r.local/</code> or <code>http://192.168.77.1/</code></dd>
+        <dt>Target Alias</dt><dd><code>ps5.local</code> (after pinning a target device)</dd>
       </dl>
       <p style="margin-top:10px">By default the admin panel opens without a password for easy setup. Set a strong admin password under <strong>Options &rarr; Admin Security</strong> before using on shared networks.</p>
     </section>

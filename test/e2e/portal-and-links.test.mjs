@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { loadProfileMeta } from '../../scripts/ui-profile-helper.mjs';
 
 const TARGET = process.env.E2E_TARGET || 'http://192.168.77.1';
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD || '';
 const IS_MOCK = process.env.E2E_MOCK === '1';
+const { uiMeta } = loadProfileMeta(process.cwd());
 
 async function login() {
   const res = await fetch(`${TARGET}/api/auth/login`, {
@@ -22,7 +24,10 @@ test('E2E-P1: link-portal UI is served unauthenticated', async () => {
   const ct = res.headers.get('content-type') || '';
   assert.match(ct, /text\/html/);
   const html = await res.text();
-  assert.match(html, /airtrap router/);
+  const title = uiMeta.title || 'airtrap router';
+  const slotKb = Math.round(Number(uiMeta.policySlotSize || 524288) / 1024);
+  assert.ok(html.includes(`<title>${title}</title>`), `expected <title>${title}</title>`);
+  assert.ok(html.includes(`0 B / ${slotKb}K`), `expected policy slot label 0 B / ${slotKb}K`);
 });
 
 test('E2E-P2: captive-portal probe isolation (phone vs target)', { skip: !IS_MOCK }, async () => {

@@ -164,8 +164,10 @@ static void test_pf07_node_compiled_binary_roundtrip(void) {
 
     policy_view_t view;
     TEST_ASSERT_EQUAL(POLICY_OK, policy_parse_and_validate(buf, n, &view));
-    TEST_ASSERT_EQUAL_UINT16(0, view.block_domain_count);
-    TEST_ASSERT_EQUAL_UINT16(0, view.allow_domain_count);
+    if (strcmp(PROFILE_NAME, "airtrap") == 0) {
+        TEST_ASSERT_EQUAL_UINT16(0, view.block_domain_count);
+        TEST_ASSERT_EQUAL_UINT16(0, view.allow_domain_count);
+    }
     free(buf);
 }
 

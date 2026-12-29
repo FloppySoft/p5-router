@@ -37,6 +37,10 @@
 #define PROFILE_POLICY_MAGIC          0x50525441u /* "ATRP" little-endian */
 #endif
 
+#ifndef PROFILE_POLICY_SLOT_SIZE
+#define PROFILE_POLICY_SLOT_SIZE      524288u /* 512 KiB A/B slot (1 MiB policy partition) */
+#endif
+
 #ifndef PROFILE_MDNS_INSTANCE
 #define PROFILE_MDNS_INSTANCE         "airtrap"
 #endif

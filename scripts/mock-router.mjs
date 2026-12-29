@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { compilePolicy } from './compile-policy.mjs';
 import { POLICY_CODEC_SLOT_SIZE, decodePolicyBinaryV2 } from './policy-codec.mjs';
-import { loadProfileMeta, renderUiHtml } from './ui-profile-helper.mjs';
+import { loadProfileMeta, renderUiHtml, resolveProfilePolicySettings } from './ui-profile-helper.mjs';
 
 const PROBE_PATHS = new Set([
   '/generate_204',
@@ -41,16 +41,20 @@ function readRawBody(req, maxBytes = POLICY_CODEC_SLOT_SIZE) {
   return new Promise((resolveBody, reject) => {
     const chunks = [];
     let len = 0;
+    let tooLarge = false;
     req.on('data', (c) => {
       len += c.length;
       if (len > maxBytes) {
-        reject(new Error('Body too large'));
-        req.destroy();
+        tooLarge = true;
+        chunks.length = 0;
         return;
       }
-      chunks.push(c);
+      if (!tooLarge) chunks.push(c);
     });
-    req.on('end', () => resolveBody(Buffer.concat(chunks)));
+    req.on('end', () => {
+      if (tooLarge) reject(new Error('Body too large'));
+      else resolveBody(Buffer.concat(chunks));
+    });
     req.on('error', reject);
   });
 }
@@ -84,6 +88,8 @@ export function createMockRouter({
 } = {}) {
   const root = process.cwd();
   const { paths, uiMeta, presets } = loadProfileMeta(root);
+  const { magic: policyMagic, slotSize: policySlotSize } = resolveProfilePolicySettings(uiMeta);
+  const adminHost = String(uiMeta.adminHostname || 'airtrap.local').toLowerCase();
   const { starterBlockPath, starterAllowPath } = paths;
   const html = readFileSync(resolve(root, 'web/index.html'), 'utf8');
   const css = readFileSync(resolve(root, 'web/style.css'), 'utf8');
@@ -157,6 +163,8 @@ export function createMockRouter({
       `localhost:${listenPort}`,
       '192.168.77.1',
       '192.168.77.1:80',
+      adminHost,
+      `${adminHost}:80`,
       'airtrap.local',
       'airtrap.local:80',
       'router.local',
@@ -375,8 +383,8 @@ export function createMockRouter({
     const contentType = String(req.headers['content-type'] || '').toLowerCase();
     if (req.method === 'PUT' && path === '/api/policy' && contentType.includes('application/octet-stream')) {
       try {
-        const raw = await readRawBody(req, POLICY_CODEC_SLOT_SIZE);
-        const decoded = decodePolicyBinaryV2(raw);
+        const raw = await readRawBody(req, policySlotSize);
+        const decoded = decodePolicyBinaryV2(raw, { magic: policyMagic });
         const nextGen = decoded.generation || (state.policy.generation + 1);
         state.policy = {
           generation: nextGen,

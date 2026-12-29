@@ -24,8 +24,13 @@ static uint32_t count_region(const uint8_t fb[BOOT_SPLASH_FB_SIZE],
 
 static void test_bs01_timing_boundaries(void) {
     TEST_ASSERT_EQUAL_UINT32(2000u, BOOT_SPLASH_PHASE1_MS);
+#if PROFILE_BOOT_SPLASH_REVEAL
     TEST_ASSERT_EQUAL_UINT32(1000u, BOOT_SPLASH_REVEAL_MS);
     TEST_ASSERT_EQUAL_UINT32(3000u, BOOT_SPLASH_TOTAL_MS);
+#else
+    TEST_ASSERT_EQUAL_UINT32(0u, BOOT_SPLASH_REVEAL_MS);
+    TEST_ASSERT_EQUAL_UINT32(2000u, BOOT_SPLASH_TOTAL_MS);
+#endif
 
     /* Slide-in phase (0..499 ms) */
     TEST_ASSERT_TRUE(boot_splash_active(0u));
@@ -41,6 +46,7 @@ static void test_bs01_timing_boundaries(void) {
     TEST_ASSERT_EQUAL_UINT8(3u, boot_splash_word_count(1500u));
     TEST_ASSERT_FALSE(boot_splash_in_reveal(1999u));
 
+#if PROFILE_BOOT_SPLASH_REVEAL
     /* Phase 2: 1000 ms "airtrap" reveal */
     TEST_ASSERT_TRUE(boot_splash_in_reveal(2000u));
     TEST_ASSERT_TRUE(boot_splash_in_reveal(2500u));
@@ -50,6 +56,10 @@ static void test_bs01_timing_boundaries(void) {
     TEST_ASSERT_FALSE(boot_splash_in_reveal(3000u));
     TEST_ASSERT_FALSE(boot_splash_active(3000u));
     TEST_ASSERT_FALSE(boot_splash_active(5000u));
+#else
+    TEST_ASSERT_FALSE(boot_splash_in_reveal(2000u));
+    TEST_ASSERT_FALSE(boot_splash_active(2000u));
+#endif
 }
 
 static void test_bs02_null_and_finished_guards(void) {
@@ -93,6 +103,10 @@ static void test_bs04_airtrap_reveal_sweeps_left_to_right_with_black_text(void) 
     uint8_t f_right[BOOT_SPLASH_FB_SIZE];
     uint8_t f_end[BOOT_SPLASH_FB_SIZE];
 
+#if !PROFILE_BOOT_SPLASH_REVEAL
+    TEST_ASSERT_FALSE(boot_splash_render(BOOT_SPLASH_PHASE1_MS, f_start));
+    return;
+#endif
     TEST_ASSERT_TRUE(boot_splash_render(BOOT_SPLASH_PHASE1_MS, f_start));
     TEST_ASSERT_TRUE(boot_splash_render(BOOT_SPLASH_PHASE1_MS + 250u, f_left));
     TEST_ASSERT_TRUE(boot_splash_render(BOOT_SPLASH_PHASE1_MS + 500u, f_mid));

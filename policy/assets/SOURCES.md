@@ -1,12 +1,12 @@
-# Community Blocklist Assets & Sources
+# Community Blocklist Assets & Sources (`p5-router`)
 
-This repository is licensed under **MITNC-1.1** (`LicenseRef-MITNC-1.1`, source-available). Copyleft (e.g., **GPL-3.0**) or large third-party raw lists are **not redistributed verbatim in git**. Run:
+This repository is licensed under **MITNC-1.1** (`LicenseRef-MITNC-1.1`, source-available). Non-Sony blocklists are intentionally omitted on `p5-router` to save flash memory and UI bundle size. Run:
 
 ```bash
 npm run fetch:lists
 ```
 
-to download them locally into the gitignored `policy/assets/external/` directory before building if you want them merged into your local build. Offline builds work cleanly out of the box using the curated suffix-based presets in `profiles/airtrap/presets.json`.
+to download the Sony/PlayStation external list locally into the gitignored `policy/assets/external/` directory before building. Offline builds work cleanly out of the box using the curated PlayStation presets in `profiles/ps5/presets.json`.
 
 ## Tracked Reference Files (Permissive / Minimal)
 
@@ -22,19 +22,11 @@ to download them locally into the gitignored `policy/assets/external/` directory
 
 | Local File | Source Repo | Raw URL | License | Notes |
 |---|---|---|---|---|
-| `magicstuffcl-ps4-ps5-adguard.txt` | `MagicStuffCL/DnsblockListPS4PS5_Adguardhome` | https://raw.githubusercontent.com/MagicStuffCL/DnsblockListPS4PS5_Adguardhome/main/Ps4_PS5_dns.txt | GPL-3.0 | PS4 & PS5 AdGuard list (previously tracked; moved to fetch script for license hygiene). |
-| `hagezi-native-lgwebos.txt` | `hagezi/dns-blocklists` | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.lgwebos-onlydomains.txt | GPL-3.0 | LG webOS native trackers, ads & ACR. |
-| `hagezi-native-samsung.txt` | `hagezi/dns-blocklists` | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.samsung-onlydomains.txt | GPL-3.0 | Samsung Smart TV native trackers, ads & ACR. |
-| `hagezi-native-roku.txt` | `hagezi/dns-blocklists` | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.roku-onlydomains.txt | GPL-3.0 | Roku native trackers & ads. |
-| `okazakee-tv-blocklist.txt` | `Okazakee/tv-dns-blocklist` | https://raw.githubusercontent.com/Okazakee/tv-dns-blocklist/main/blocklist.txt | See upstream | Multi-platform Smart TV list (Sony Bravia, LG, Google TV, Samsung). |
-| `furkan-bayrak-lg-safe.txt` | `furkan-bayrak/lg-tv-blocklist` | https://raw.githubusercontent.com/furkan-bayrak/lg-tv-blocklist/main/lists/safe-domains.txt | See upstream | Safe tier for LG webOS ads & telemetry. |
-| `hkamran80-smart-tv.txt` | `hkamran80/blocklists` | https://raw.githubusercontent.com/hkamran80/blocklists/main/smart-tv.txt | See upstream | Multi-vendor Smart TV list (Sony Bravia, LG, Panasonic, Fire TV). |
-| `peter-lowe-adservers.txt` | `pgl.yoyo.org` | https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext | Attribution | Peter Lowe AdServer & Tracker list (~3.5k domains, very low breakage). |
-| `adaway-hosts.txt` | `AdAway/adaway.github.io` | https://adaway.org/hosts.txt | CC BY 3.0 | AdAway default mobile ad & telemetry hosts list (~3k–7k domains). |
+| `magicstuffcl-ps4-ps5-adguard.txt` | `MagicStuffCL/DnsblockListPS4PS5_Adguardhome` | https://raw.githubusercontent.com/MagicStuffCL/DnsblockListPS4PS5_Adguardhome/main/Ps4_PS5_dns.txt | GPL-3.0 | PS4 & PS5 AdGuard list (fetched via `npm run fetch:lists`, gitignored). |
 
-## Policy Limits (v2 Binary Format)
+## Policy Limits (`p5-router`, v2 Binary Format)
 
-- Flash slot size (A/B): **524,288 B (512 KiB)** per slot (`1 MiB` `policy` partition)
+- Flash slot size (A/B): **65,536 B (64 KiB)** per slot (`128 KiB` `policy` partition at `0x100000`)
 - Format: **sorted label-reversed domains + `uint32_t` LE offset index** (`O(log N)` binary search via flash `mmap`)
-- Web UI / binary upload: up to **25,000 domains** (practical ~18k–20k typical domains inside 512 KiB), **256 IPs**, **128 CIDRs** per section
+- Web UI / binary upload: up to **3,000 domains** / **56,000 B** domain pool, **256 IPs**, **128 CIDRs** per section
 - Legacy JSON HTTP body cap: **32,768 B (32 KiB)** (max 1,024 domains / 16 KiB pool per section)

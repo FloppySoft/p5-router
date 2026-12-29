@@ -1,0 +1,6 @@
+{
+  "_comment": "Starter allowlist profile (default-deny). Intentionally empty by default; add only domains/IPs/CIDRs explicitly permitted when Allowlist mode is enabled (e.g. bar.baz).",
+  "domains": [],
+  "ips": [],
+  "cidrs": []
+}

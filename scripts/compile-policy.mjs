@@ -11,24 +11,41 @@ import {
   policyParseCidr,
   policyParseIpv4,
   policyReverseLabels,
+  validatePolicyMagic,
+  validatePolicySlotSize,
 } from './policy-codec.mjs';
 
-function resolveProfileMagic(root = process.cwd()) {
-  if (process.env.POLICY_MAGIC) {
-    return Number(process.env.POLICY_MAGIC) >>> 0;
+function parseStrictIntEnv(name, raw) {
+  const s = String(raw).trim();
+  if (!/^(?:0x[0-9a-fA-F]+|\d+)$/.test(s)) {
+    throw new Error(`Invalid ${name} env value: "${raw}"`);
   }
-  const profileName = process.env.AIRTRAP_PROFILE || 'airtrap';
-  const metaPath = resolve(root, 'profiles', profileName, 'ui_meta.json');
-  if (existsSync(metaPath)) {
-    const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
-    if (meta.policyMagic !== undefined && meta.policyMagic !== null) {
-      return Number(meta.policyMagic) >>> 0;
-    }
-  }
-  return POLICY_CODEC_MAGIC;
+  return Number(s);
 }
 
-const POLICY_MAGIC = resolveProfileMagic();
+function resolveProfilePolicyConfig(root = process.cwd()) {
+  const profileName = process.env.AIRTRAP_PROFILE || 'airtrap';
+  const metaPath = resolve(root, 'profiles', profileName, 'ui_meta.json');
+  const meta = existsSync(metaPath) ? JSON.parse(readFileSync(metaPath, 'utf8')) : {};
+  const rawMagic =
+    process.env.POLICY_MAGIC !== undefined
+      ? parseStrictIntEnv('POLICY_MAGIC', process.env.POLICY_MAGIC)
+      : meta.policyMagic !== undefined && meta.policyMagic !== null
+        ? Number(meta.policyMagic)
+        : POLICY_CODEC_MAGIC;
+  const rawSlotSize =
+    process.env.POLICY_SLOT_SIZE !== undefined
+      ? parseStrictIntEnv('POLICY_SLOT_SIZE', process.env.POLICY_SLOT_SIZE)
+      : meta.policySlotSize !== undefined && meta.policySlotSize !== null
+        ? Number(meta.policySlotSize)
+        : POLICY_CODEC_SLOT_SIZE;
+  return {
+    magic: validatePolicyMagic(rawMagic),
+    slotSize: validatePolicySlotSize(rawSlotSize),
+  };
+}
+
+const { magic: POLICY_MAGIC, slotSize: POLICY_SLOT_SIZE } = resolveProfilePolicyConfig();
 
 export const crc32 = policyCrc32;
 export const parseIpv4 = policyParseIpv4;
@@ -36,14 +53,14 @@ export const parseCidr = policyParseCidr;
 export const normalizeDomain = policyNormalizeDomain;
 export const reverseLabels = policyReverseLabels;
 
-export function compilePolicy({ generation = 1, block = {}, allow = {} }) {
+export function compilePolicy({ generation = 1, block = {}, allow = {}, slotSize = POLICY_SLOT_SIZE }) {
   return Buffer.from(
     compilePolicyBinaryV2({
       generation,
       block,
       allow,
       magic: POLICY_MAGIC,
-      slotSize: POLICY_CODEC_SLOT_SIZE,
+      slotSize,
     })
   );
 }

@@ -99,3 +99,25 @@ test('MO-02: configurable headless mock validates switchGpio and fails closed on
     assert.equal(after.switchGpio, 4);
   });
 });
+
+test('MO-03: mock binary policy upload rejects payloads larger than active policySlotSize', async () => {
+  await withMock({}, async (base, authHeaders) => {
+    const oversized = Buffer.alloc(65537, 0);
+    // Use current profile's policySlotSize + 1 so this test works on both 64 KiB and 512 KiB profiles
+    const html = await (await fetch(`${base}/`)).text();
+    const m = html.match(/0 B \/ (\d+)K/);
+    assert.ok(m, 'expected policy slot label in HTML');
+    const slotBytes = Number(m[1]) * 1024;
+    const body = slotBytes === 65536 ? oversized : Buffer.alloc(slotBytes + 1, 0);
+
+    const res = await fetch(`${base}/api/policy`, {
+      method: 'PUT',
+      headers: {
+        ...authHeaders,
+        'Content-Type': 'application/octet-stream',
+      },
+      body,
+    });
+    assert.equal(res.status, 400);
+  });
+});

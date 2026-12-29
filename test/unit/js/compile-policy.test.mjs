@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import test from 'node:test';
+import { loadProfileMeta, resolveProfilePolicySettings } from '../../../scripts/ui-profile-helper.mjs';
 import {
   compilePolicy,
   crc32,
@@ -8,7 +12,11 @@ import {
   parseIpv4,
   reverseLabels,
 } from '../../../scripts/compile-policy.mjs';
-import { decodePolicyBinaryV2 } from '../../../scripts/policy-codec.mjs';
+import {
+  decodePolicyBinaryV2,
+  validatePolicyMagic,
+  validatePolicySlotSize,
+} from '../../../scripts/policy-codec.mjs';
 
 test('CP-01: CRC32 known vector, IP/CIDR boundaries, and domain normalization', () => {
   assert.equal(crc32(Buffer.from('123456789', 'ascii')), 0xcbf43926);
@@ -89,4 +97,68 @@ test('CP-03: shared binary codec roundtrip and trailing-byte rejection', () => {
 
   const padded = Buffer.concat([bin, Buffer.from([0xff])]);
   assert.throws(() => decodePolicyBinaryV2(padded));
+});
+
+test('CP-04: slot-size validation rejects invalid/unaligned values and enforces 64 KiB boundary', () => {
+  assert.equal(validatePolicySlotSize(65536), 65536);
+  assert.equal(validatePolicySlotSize(524288), 524288);
+  for (const bad of [NaN, 0, -4096, 2048, 65537, '65536', 2 * 1024 * 1024]) {
+    assert.throws(() => validatePolicySlotSize(bad), `expected throw for slotSize=${bad}`);
+  }
+  for (const badMagic of [NaN, 0, -1, 0x100000000, 'ATRP']) {
+    assert.throws(() => validatePolicyMagic(badMagic), `expected throw for magic=${badMagic}`);
+  }
+
+  // Exact 65,536-byte boundary vs 65,537-byte (+1 B) overflow
+  const makeLabel = (ch, n) => ch.repeat(n);
+  const exactDomains = Array.from(
+    { length: 299 },
+    (_, i) =>
+      `${makeLabel('a', 52)}.${makeLabel('b', 52)}.${makeLabel('c', 52)}.${makeLabel('d', 50)}${String(i).padStart(3, '0')}.t`
+  );
+  let baseBin = compilePolicy({ generation: 1, block: { domains: exactDomains }, allow: {}, slotSize: 65536 });
+  const extraTld = (65536 - baseBin.length) % 4;
+  if (extraTld > 0) {
+    exactDomains[exactDomains.length - 1] = exactDomains.at(-1) + 't'.repeat(extraTld);
+    baseBin = compilePolicy({ generation: 1, block: { domains: exactDomains }, allow: {}, slotSize: 65536 });
+  }
+  const padBytes = 65536 - baseBin.length;
+  assert.ok(padBytes >= 0 && padBytes % 4 === 0, `unexpected padBytes=${padBytes}`);
+  const exactIps = Array.from({ length: padBytes / 4 }, (_, i) => `10.0.${(i >> 8) & 255}.${i & 255}`);
+  const exact = compilePolicy({ generation: 1, block: { domains: exactDomains, ips: exactIps }, allow: {}, slotSize: 65536 });
+  assert.equal(exact.length, 65536);
+
+  // Add 1 byte to the last domain's TLD -> exactly 65,537 B
+  const oneByteLonger = [...exactDomains.slice(0, -1), exactDomains.at(-1) + 't'];
+  assert.throws(
+    () => compilePolicy({ generation: 1, block: { domains: oneByteLonger, ips: exactIps }, allow: {}, slotSize: 65536 }),
+    /65537 B.*65536 B/
+  );
+
+  // Subprocess regression: POLICY_SLOT_SIZE=abc must fail fast instead of becoming NaN
+  const badEnv = spawnSync(process.execPath, ['scripts/compile-policy.mjs'], {
+    env: { ...process.env, POLICY_SLOT_SIZE: 'abc' },
+    encoding: 'utf8',
+  });
+  assert.notEqual(badEnv.status, 0);
+
+  // Minimum 4096-byte slot resolves cleanly without throwing on default maxDomainPool
+  const minCfg = resolveProfilePolicySettings({ policySlotSize: 4096 });
+  assert.equal(minCfg.slotSize, 4096);
+  assert.ok(minCfg.maxDomainPool > 0 && minCfg.maxDomainPool < 4096);
+});
+
+test('CP-05: generated/policy.bin matches active profile starter JSON counts', () => {
+  const root = process.cwd();
+  const policyPath = resolve(root, 'generated/policy.bin');
+  if (!existsSync(policyPath)) {
+    throw new Error('Run `npm run build:policy` before `npm run test:unit:js`');
+  }
+  const { paths, uiMeta } = loadProfileMeta(root);
+  const { magic } = resolveProfilePolicySettings(uiMeta);
+  const blockStarter = JSON.parse(readFileSync(paths.starterBlockPath, 'utf8'));
+  const allowStarter = JSON.parse(readFileSync(paths.starterAllowPath, 'utf8'));
+  const dec = decodePolicyBinaryV2(readFileSync(policyPath), { magic });
+  assert.equal(dec.block.domains.length, (blockStarter.domains || []).length);
+  assert.equal(dec.allow.domains.length, (allowStarter.domains || []).length);
 });

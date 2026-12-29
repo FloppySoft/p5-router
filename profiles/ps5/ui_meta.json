@@ -1,0 +1,62 @@
+{
+  "name": "ps5",
+  "title": "P5R",
+  "targetLabel": "Console (PS5)",
+  "defaultTargetAlias": "ps5.local",
+  "adminHostname": "p5r.local",
+  "policyMagic": 1347572801,
+  "quicklinkHint": "Selected PS5 MAC is saved in NVS so links follow its IP across reboots/flashing. Non-web ports: 9021 elfldr, 2121 ftpsrv, 1337 etaHEN FTP.",
+  "defaultQuicklinks": [
+    {
+      "label": "ShadowMount+",
+      "port": "10101",
+      "path": "/"
+    },
+    {
+      "label": "Payload Manager",
+      "port": "8084",
+      "path": "/"
+    },
+    {
+      "label": "Garlic Save Manager",
+      "port": "8082",
+      "path": "/"
+    },
+    {
+      "label": "Web File Manager",
+      "port": "8888",
+      "path": "/"
+    },
+    {
+      "label": "PS5 File Explorer",
+      "port": "5905",
+      "path": "/"
+    },
+    {
+      "label": "WebSRV",
+      "port": "8080",
+      "path": "/"
+    },
+    {
+      "label": "ELF Arsenal",
+      "port": "6969",
+      "path": "/"
+    },
+    {
+      "label": "Patch Manager",
+      "port": "23900",
+      "path": "/"
+    },
+    {
+      "label": "Neo Manager",
+      "port": "8765",
+      "path": "/"
+    }
+  ],
+  "blocklistModeLabel": "Blocklist (Curated / Custom)",
+  "trainingHelp": "Training Mode blocks all non-rule DNS traffic from the pinned PS5 even in Blocklist mode so you can allow/block entries below.",
+  "exceptionHelp": "Longer domains here override shorter parent block rules (e.g. allow a game-update host while playstation.net is blocked). Exact ties stay blocked.",
+  "policySlotSize": 65536,
+  "maxDomains": 3000,
+  "maxDomainPool": 56000
+}

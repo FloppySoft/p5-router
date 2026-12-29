@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import test from 'node:test';
 import { TARGETS, buildManifest, parsePartitionOffsets } from '../../../scripts/prepare-release.mjs';
 
@@ -45,4 +47,24 @@ test('PR-02: buildManifest emits multi-chip offsets, shared policy, and prompt-e
       { path: 'firmware/policy.bin', offset: 0x130000 },
     ]);
   }
+});
+
+test('PR-03: real partitions.csv offsets match generated manifest wiring', () => {
+  const csv = readFileSync(resolve(process.cwd(), 'partitions.csv'), 'utf8');
+  const offsets = parsePartitionOffsets(csv);
+  assert.ok(Number.isFinite(offsets.factory), 'factory offset missing in partitions.csv');
+  assert.ok(Number.isFinite(offsets.policy), 'policy offset missing in partitions.csv');
+  assert.ok(Number.isFinite(offsets.ext_data), 'ext_data offset missing in partitions.csv');
+  assert.ok(offsets.policy > offsets.factory, 'policy must come after factory');
+  assert.ok(offsets.ext_data > offsets.policy, 'ext_data must come after policy');
+
+  const manifest = buildManifest({
+    name: 'test',
+    version: '0.1.0',
+    targets: [TARGETS[0]],
+    factoryOffset: offsets.factory,
+    policyOffset: offsets.policy,
+  });
+  assert.equal(manifest.builds[0].parts[2].offset, offsets.factory);
+  assert.equal(manifest.builds[0].parts[3].offset, offsets.policy);
 });

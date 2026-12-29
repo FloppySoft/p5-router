@@ -10,7 +10,7 @@
 #define POLICY_MAGIC        PROFILE_POLICY_MAGIC
 #define POLICY_VERSION      2u
 #define POLICY_HEADER_SIZE  40u
-#define POLICY_SLOT_SIZE    524288u     /* 512 KiB A/B slot (1 MiB policy partition) */
+#define POLICY_SLOT_SIZE    PROFILE_POLICY_SLOT_SIZE /* Configured per profile */
 
 typedef enum {
     POLICY_OK = 0,

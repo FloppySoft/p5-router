@@ -1,7 +1,7 @@
-# ESP32-C3 4 MB single-app layout (1 MiB A/B policy = 2x512 KiB; ~1.90 MiB ext_data reserved)
+# ESP32-C3 4 MB single-app layout (960 KiB app, 128 KiB A/B policy = 2x64 KiB, 2.875 MiB ext_data)
 # Name,   Type, SubType, Offset,   Size,     Flags
 nvs,      data, nvs,     0x009000, 0x006000,
 phy_init, data, phy,     0x00F000, 0x001000,
-factory,  app,  factory, 0x010000, 0x120000,
-policy,   data, 0x40,    0x130000, 0x100000,
-ext_data, data, 0x41,    0x230000, 0x1D0000,
+factory,  app,  factory, 0x010000, 0x0F0000,
+policy,   data, 0x40,    0x100000, 0x020000,
+ext_data, data, 0x41,    0x120000, 0x2E0000,

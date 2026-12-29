@@ -7,6 +7,30 @@ export const POLICY_CODEC_MAGIC = 0x50525441; // "ATRP"
 export const POLICY_CODEC_VERSION = 2;
 export const POLICY_CODEC_HEADER_SIZE = 40;
 export const POLICY_CODEC_SLOT_SIZE = 524288; // 512 KiB default A/B slot
+export const POLICY_CODEC_MIN_SLOT_SIZE = 4096;
+export const POLICY_CODEC_MAX_SLOT_SIZE = 1048576; // 1 MiB safety cap per slot
+
+export function validatePolicySlotSize(slotSize) {
+  if (
+    typeof slotSize !== 'number' ||
+    !Number.isSafeInteger(slotSize) ||
+    slotSize < POLICY_CODEC_MIN_SLOT_SIZE ||
+    slotSize > POLICY_CODEC_MAX_SLOT_SIZE ||
+    slotSize % 4096 !== 0
+  ) {
+    throw new Error(
+      `Invalid policySlotSize (${slotSize}): must be a 4096-byte-aligned integer in ${POLICY_CODEC_MIN_SLOT_SIZE}..${POLICY_CODEC_MAX_SLOT_SIZE}`
+    );
+  }
+  return slotSize;
+}
+
+export function validatePolicyMagic(magic) {
+  if (typeof magic !== 'number' || !Number.isSafeInteger(magic) || magic <= 0 || magic > 0xffffffff) {
+    throw new Error(`Invalid policyMagic (${magic}): must be a positive uint32 integer`);
+  }
+  return magic >>> 0;
+}
 
 export function policyCrc32(bytes) {
   let crc = 0xffffffff;
@@ -91,6 +115,8 @@ export function compilePolicyBinaryV2({
   magic = POLICY_CODEC_MAGIC,
   slotSize = POLICY_CODEC_SLOT_SIZE,
 } = {}) {
+  const validMagic = validatePolicyMagic(magic);
+  const validSlotSize = validatePolicySlotSize(slotSize);
   const bIps = [...new Set((block.ips || []).map(policyParseIpv4))].sort((a, b) => a - b);
   const aIps = [...new Set((allow.ips || []).map(policyParseIpv4))].sort((a, b) => a - b);
   const bCidrs = (block.cidrs || []).map(policyParseCidr);
@@ -104,8 +130,8 @@ export function compilePolicyBinaryV2({
     bDom.idx.length + bDom.blob.length +
     aDom.idx.length + aDom.blob.length;
   const totalLen = POLICY_CODEC_HEADER_SIZE + payloadLen;
-  if (totalLen > slotSize) {
-    throw new Error(`Compiled policy (${totalLen} B) exceeds slot limit (${slotSize} B)`);
+  if (totalLen > validSlotSize) {
+    throw new Error(`Compiled policy (${totalLen} B) exceeds slot limit (${validSlotSize} B)`);
   }
 
   const out = new Uint8Array(totalLen);
@@ -121,7 +147,7 @@ export function compilePolicyBinaryV2({
   out.set(aDom.blob, off);
 
   const crc = policyCrc32(out.subarray(POLICY_CODEC_HEADER_SIZE));
-  dv.setUint32(0, magic >>> 0, true);
+  dv.setUint32(0, validMagic, true);
   dv.setUint16(4, POLICY_CODEC_VERSION, true);
   dv.setUint16(6, 0, true);
   dv.setUint32(8, generation >>> 0, true);
@@ -139,10 +165,11 @@ export function compilePolicyBinaryV2({
 }
 
 export function decodePolicyBinaryV2(buf, { magic = POLICY_CODEC_MAGIC } = {}) {
+  const validMagic = validatePolicyMagic(magic);
   const u8 = new Uint8Array(buf);
   if (u8.length < POLICY_CODEC_HEADER_SIZE) throw new Error('Binary policy too small');
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-  if (dv.getUint32(0, true) !== (magic >>> 0)) throw new Error('Unexpected policy magic');
+  if (dv.getUint32(0, true) !== validMagic) throw new Error('Unexpected policy magic');
   if (dv.getUint16(4, true) !== POLICY_CODEC_VERSION) throw new Error('Unexpected policy version');
   const generation = dv.getUint32(8, true);
   const payloadLen = dv.getUint32(12, true);

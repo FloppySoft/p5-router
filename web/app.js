@@ -7,11 +7,23 @@
   const POLICY_MAGIC = Number(PROFILE.policyMagic || 0x50525441) >>> 0;
   const POLICY_VERSION = 2;
   const POLICY_HEADER_SIZE = 40;
-  const POLICY_SLOT_SIZE = 524288; // 512 KiB A/B slot
-  const MAX_DOMAIN_POOL = 450000;
+  const POLICY_SLOT_RAW = Number(PROFILE.policySlotSize ?? 524288);
+  const POLICY_SLOT_SIZE =
+    Number.isSafeInteger(POLICY_SLOT_RAW) && POLICY_SLOT_RAW >= 4096 && POLICY_SLOT_RAW % 4096 === 0
+      ? POLICY_SLOT_RAW
+      : 524288;
+  const POLICY_SLOT_KB = Math.round(POLICY_SLOT_SIZE / 1024);
+  const MAX_POOL_RAW = Number(PROFILE.maxDomainPool ?? 0);
+  const MAX_DOMAIN_POOL =
+    Number.isSafeInteger(MAX_POOL_RAW) && MAX_POOL_RAW > 0 && MAX_POOL_RAW < POLICY_SLOT_SIZE
+      ? MAX_POOL_RAW
+      : Math.min(POLICY_SLOT_SIZE - 1, Math.max(4096, Math.floor(POLICY_SLOT_SIZE * 0.85)));
   const MAX_IPS = 256;
   const MAX_CIDRS = 128;
-  const MAX_DOMAINS = 25000;
+  const MAX_DOM_RAW = Number(PROFILE.maxDomains ?? 0);
+  const MAX_DOMAINS = Number.isSafeInteger(MAX_DOM_RAW) && MAX_DOM_RAW > 0 ? MAX_DOM_RAW : 25000;
+  const PROFILE_TITLE = PROFILE.title || 'airtrap router';
+  const PROFILE_SLUG = String(PROFILE.name || 'airtrap').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
 
   const TARGET_LABEL = PROFILE.targetLabel || 'Target';
   const DEFAULT_TARGET_ALIAS = PROFILE.defaultTargetAlias || 'target.local';
@@ -173,7 +185,7 @@
       (policy.block.cidrs.length + policy.allow.cidrs.length) * 8 +
       (policy.block.domains.length + policy.allow.domains.length) * 4 +
       bDomBytes + aDomBytes;
-    if (binEst > POLICY_SLOT_SIZE) errors.push(`Exceeds 512 KiB policy slot (${binEst} B)`);
+    if (binEst > POLICY_SLOT_SIZE) errors.push(`Exceeds ${POLICY_SLOT_KB} KiB policy slot (${binEst} B)`);
 
     const kb = (binEst / 1024).toFixed(binEst < 1024 ? 1 : 0);
     const pct = Math.round((binEst / POLICY_SLOT_SIZE) * 100);
@@ -182,7 +194,7 @@
       ok: errors.length === 0,
       policy,
       errors,
-      meta: `${binEst < 1024 ? `${binEst} B` : `${kb}K`} / 512K${nearTag}`,
+      meta: `${binEst < 1024 ? `${binEst} B` : `${kb}K`} / ${POLICY_SLOT_KB}K${nearTag}`,
     };
   }
 
@@ -1380,8 +1392,8 @@
       allow: c.policy.allow,
       meta: { mode: $('fw-mode').value, generation: activePolicy.generation || 0, exportedAt: new Date().toISOString() },
     };
-    downloadFile('airtrap-policy.json', `${JSON.stringify(payload, null, 2)}\n`, 'application/json');
-    setMsg(msgId, 'Exported airtrap-policy.json.', 'ok');
+    downloadFile(`${PROFILE_SLUG}-policy.json`, `${JSON.stringify(payload, null, 2)}\n`, 'application/json');
+    setMsg(msgId, `Exported ${PROFILE_SLUG}-policy.json.`, 'ok');
   }
 
   function exportPolicyTxt(msgId) {
@@ -1389,8 +1401,8 @@
     if (!c.ok) return setMsg(msgId, c.errors[0], 'err');
     const isAllow = $('fw-mode').value === 'allowlist';
     const sec = isAllow ? c.policy.allow : c.policy.block;
-    const lines = ['# airtrap router export', ...formatSection(sec)];
-    downloadFile(isAllow ? 'airtrap-allowlist.txt' : 'airtrap-blocklist.txt', `${lines.join('\n')}\n`, 'text/plain');
+    const lines = [`# ${PROFILE_TITLE} export`, ...formatSection(sec)];
+    downloadFile(isAllow ? `${PROFILE_SLUG}-allowlist.txt` : `${PROFILE_SLUG}-blocklist.txt`, `${lines.join('\n')}\n`, 'text/plain');
     setMsg(msgId, 'Exported text list.', 'ok');
   }
 
